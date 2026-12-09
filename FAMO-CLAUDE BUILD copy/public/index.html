@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAMO Inventory &amp; Borrowing System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header id="hdr" class="site-header" style="display:none">
+  <div class="header-inner">
+    <div class="brand-group">
+      <a class="brand" href="#/">
+        <span class="brand-badge">FAMO</span>
+        <span class="brand-name">PUP Maragondon</span>
+      </a>
+      <div class="header-user">
+        <b id="hdr-name"></b>
+        <small id="hdr-sub"></small>
+      </div>
+    </div>
+
+    <nav class="header-nav" aria-hidden="true"></nav>
+
+    <div class="header-actions">
+      <span class="role-chip" data-role-chip></span>
+      <button class="bell" type="button" data-bell aria-label="Notifications">
+        <span aria-hidden="true">🔔</span>
+        <span class="bd" data-bell-count></span>
+      </button>
+      <button class="btn btn-outline" type="button" data-logout>Log out</button>
+      <button class="nav-toggle" id="hdr-menu-btn" type="button"
+              aria-label="Open menu" aria-expanded="false" aria-controls="hdr-mobile-menu">
+        <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="hdr-mobile-menu" aria-hidden="true">
+    <span class="role-chip" data-role-chip></span>
+    <button class="bell bell-full" type="button" data-bell aria-label="Notifications">
+      <span aria-hidden="true">🔔</span>
+      <span class="bell-text">Notifications</span>
+      <span class="bd" data-bell-count></span>
+    </button>
+    <button class="btn btn-outline" type="button" data-logout>Log out</button>
+  </div>
+</header>
+<div class="nav-scrim" id="hdr-scrim" aria-hidden="true"></div>
+
+<main id="app"><div class="empty">Loading…</div></main>
+<div id="toast"></div>
+<script src="/js/app.js"></script>
+</body>
+</html>

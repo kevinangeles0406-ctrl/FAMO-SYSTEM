@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAMO Inventory &amp; Borrowing System | PUP Maragondon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#700000; --maroon-deep:#4a0000; --maroon-soft:#8a1a1a;
+  --gold:#f2b705; --bg:#141010; --panel:#1d1818; --line:#3a2e2e;
+  --text:#f6f1ef; --muted:#b9aaa6; --ok:#6fcf97; --warn:#f2b705; --bad:#ff7a7a;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;font-size:17px;overflow-x:clip}
+a{color:inherit}
+img,svg{max-width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+section[id],#top{scroll-margin-top:84px}
+
+/* full-width wrapper: fluid padding, capped only on very large screens */
+.wrap{width:100%;max-width:1600px;margin-inline:auto;padding-inline:clamp(1rem,4vw,4rem)}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(20,16,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:clamp(1rem,2vw,2rem);min-height:68px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:800;flex-shrink:0}
+.badge{border:2px solid var(--gold);border-radius:8px;padding:2px 10px;font-weight:800;font-size:15px;color:#fff;background:var(--maroon)}
+.nav-right{display:flex;align-items:center;gap:clamp(1.25rem,2.5vw,2rem);margin-left:auto}
+.links{display:flex;align-items:center;gap:clamp(1rem,2vw,1.75rem);list-style:none;padding:0;margin:0}
+.links a{text-decoration:none;color:var(--muted);font-weight:600}
+.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:12px 22px;font:600 16px var(--font);cursor:pointer;text-decoration:none;color:#fff;background:var(--maroon);transition:background .15s}
+.btn:hover{background:var(--maroon-soft)}
+.btn.gold{background:var(--gold);color:#241a00}
+.btn.gold:hover{background:#ffcb2e}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold);background:transparent}
+.nav .btn{padding:9px 18px}
+
+/* hamburger + mobile drawer (hidden on desktop) */
+.menu-toggle{display:none;flex-direction:column;justify-content:center;gap:5px;width:46px;height:46px;padding:0 11px;background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;position:relative;z-index:45}
+.menu-toggle .bar{display:block;height:2px;width:100%;background:var(--text);border-radius:2px;transition:transform .2s ease,opacity .2s ease}
+.menu-toggle[aria-expanded="true"] .bar:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] .bar:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] .bar:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.nav-scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:15}
+.nav-scrim.show{opacity:1;pointer-events:auto}
+
+/* hero */
+.hero{background:linear-gradient(160deg,var(--maroon) 0%,var(--maroon-deep) 70%,var(--bg) 100%);padding:clamp(3rem,6vw,6rem) 0 clamp(3.5rem,7vw,7rem)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(2rem,5vw,6rem);align-items:center}
+h1{font-size:clamp(2.2rem,8vw,4.5rem);line-height:1.05;font-weight:800;letter-spacing:-.02em;max-width:16ch}
+.lead{margin-top:20px;font-size:1.15rem;color:#ecd9d4;max-width:52ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.fine{margin-top:18px;color:#d9bfb8;font-size:.95rem}
+
+/* hero panel: live stock + request track */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(1.25rem,2vw,1.6rem);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.hero .panel{width:100%;justify-self:end;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.panel h2{font-size:1rem;font-weight:600;color:var(--muted);margin-bottom:12px}
+.stock{list-style:none;padding:0;display:grid;gap:10px}
+.stock li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.stock b{font-weight:600}
+.pill{font-size:.85rem;font-weight:600;padding:3px 11px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.low{color:var(--warn)} .pill.out{color:var(--bad)}
+.track{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.steps{display:flex;list-style:none;padding:0;margin-top:12px}
+.steps li{flex:1;text-align:center;font-size:.82rem;color:var(--muted);position:relative;padding-top:22px}
+.steps li::before{content:"";position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--line);z-index:1}
+.steps li::after{content:"";position:absolute;top:9px;left:-50%;width:100%;height:2px;background:var(--line)}
+.steps li:first-child::after{display:none}
+.steps li.done{color:var(--text)}
+.steps li.done::before,.steps li.done::after{background:var(--gold)}
+
+/* sections */
+section{padding:clamp(3rem,6vw,5.5rem) 0}
+.section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,4vw,4rem);align-items:end;margin-bottom:clamp(2rem,4vw,3rem)}
+h2.title{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.15;font-weight:800;letter-spacing:-.01em;max-width:22ch}
+.sub{color:var(--muted);max-width:60ch}
+.section-head .sub{margin-top:0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(1.25rem,2.5vw,2rem)}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(1.5rem,2.5vw,2rem)}
+.role h3{font-size:1.3rem;margin-bottom:4px}
+.role p.who{color:var(--muted);margin-bottom:16px}
+.role ul{list-style:none;padding:0;display:grid;gap:10px}
+.role li{padding-left:26px;position:relative}
+.role li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:10px;border-radius:3px;background:var(--gold)}
+.role.admin{border-color:var(--maroon-soft)}
+
+.flow{background:var(--panel);border-block:1px solid var(--line)}
+.flow ol{list-style:none;padding:0;margin-top:clamp(2rem,4vw,2.5rem);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:clamp(.85rem,1.5vw,1.25rem);counter-reset:s}
+.flow li{counter-increment:s;border:1px solid var(--line);border-radius:14px;padding:20px 18px;background:var(--bg)}
+.flow li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--maroon);color:#fff;font-weight:800;margin-bottom:12px}
+.flow li b{display:block;font-weight:600}
+.flow li span{color:var(--muted);font-size:.93rem}
+.flow li.alert::before{background:var(--gold);color:#241a00}
+
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.rules > *{min-width:0}
+.rules ul{list-style:none;padding:0;margin-top:20px;display:grid;gap:12px}
+.rules li{padding-left:26px;position:relative}
+.rules li::before{content:"";position:absolute;left:2px;top:.62em;width:10px;height:10px;border-radius:3px;background:var(--maroon-soft)}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:360px}
+th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line)}
+th{background:var(--panel);font-weight:600;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+
+.final{background:linear-gradient(160deg,var(--maroon),var(--maroon-deep));text-align:center}
+.final h2{margin-inline:auto}
+.final .sub{margin-inline:auto;color:#ecd9d4}
+.final .cta{justify-content:center}
+footer{padding:28px 0;color:var(--muted);font-size:.93rem;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* login dialog */
+dialog{margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);padding:30px;width:min(420px,100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:1.6rem}
+dialog p{color:var(--muted);margin:6px 0 18px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#231d1d;color:var(--text);font:inherit}
+input:focus{outline:3px solid var(--gold);outline-offset:1px}
+dialog .btn{width:100%;margin-top:20px}
+.close{float:right;background:none;border:0;color:var(--muted);font-size:1.6rem;cursor:pointer;line-height:1}
+.alt{margin-top:16px;font-size:.95rem;color:var(--muted);text-align:center}
+.alt a{color:var(--gold)}
+
+/* tablet: keep two columns where they still fit; collapse nav to drawer */
+@media (max-width:900px){
+  header{overflow-x:clip}
+  .menu-toggle{display:flex}
+  .nav-right{
+    position:fixed;top:0;right:0;height:100vh;height:100dvh;width:min(84vw,340px);
+    margin:0;padding:5.25rem 1.5rem 2rem;
+    background:var(--panel);border-left:1px solid var(--line);
+    box-shadow:-24px 0 60px rgba(0,0,0,.5);
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    overflow-y:auto;transform:translateX(100%);visibility:hidden;pointer-events:none;
+    transition:transform .25s ease,visibility .25s ease;z-index:40;
+  }
+  .nav-right.open{transform:translateX(0);visibility:visible;pointer-events:auto}
+  .nav-scrim{display:block}
+  .links{flex-direction:column;align-items:stretch;gap:0;width:100%}
+  .links li{width:100%}
+  .links a{display:flex;align-items:center;min-height:48px;padding:.5rem .25rem;border-bottom:1px solid var(--line);color:var(--text)}
+  .nav-right .btn{width:100%;min-height:48px;margin-top:1.25rem}
+  .hero .wrap{grid-template-columns:1fr}
+  .hero .panel{justify-self:stretch;max-width:640px}
+  body.menu-open{overflow:hidden}
+}
+
+/* mobile */
+@media (max-width:767.98px){
+  body{font-size:16px}
+  section{padding:clamp(2.5rem,8vw,3.5rem) 0}
+  .hero{padding:clamp(2.25rem,8vw,3rem) 0 clamp(2.5rem,9vw,4rem)}
+  .hero .cta{flex-direction:column;align-items:stretch}
+  .hero .cta .btn{width:100%}
+  .section-head{grid-template-columns:1fr}
+  .roles,.rules{grid-template-columns:minmax(0,1fr)}
+  .flow ol{grid-template-columns:minmax(0,1fr)}
+  .tablebox table{min-width:0}
+  th,td{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="badge">FAMO</span><span>PUP Maragondon</span></a>
+
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+      <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+    </button>
+
+    <div class="nav-right" id="nav-menu">
+      <ul class="links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#rules">Borrowing rules</a></li>
+      </ul>
+      <button class="btn" type="button" data-open-login>Log in</button>
+    </div>
+  </div>
+</header>
+<div class="nav-scrim" aria-hidden="true"></div>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1>Borrow office equipment without the paperwork.</h1>
+        <p class="lead">Check what is available, send a request, and follow it from approval to return. For the PUP Maragondon Facility Management Office.</p>
+        <div class="cta">
+          <button class="btn gold" type="button" data-open-login>Log in with school ID</button>
+          <a class="btn ghost" href="/register">Create an account</a>
+        </div>
+        <p class="fine">Open to faculty and students of PUP Maragondon.</p>
+      </div>
+
+      <div class="panel" aria-label="Example of the borrowing system">
+        <h2>Items you can request today</h2>
+        <ul class="stock">
+          <li><b>Projector</b><span class="pill ok">5 available</span></li>
+          <li><b>Extension cord</b><span class="pill low">2 available</span></li>
+          <li><b>Folding table</b><span class="pill out">Out of stock</span></li>
+        </ul>
+        <div class="track">
+          <h2>Your request</h2>
+          <ol class="steps">
+            <li class="done">Pending</li>
+            <li class="done">Approved</li>
+            <li>Borrowed</li>
+            <li>Returned</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="title">One system for borrowers and the FMO staff</h2>
+        <p class="sub">Borrowers handle requests online. Admins keep stock accurate from release to return.</p>
+      </div>
+      <div class="roles">
+        <article class="role">
+          <h3>Faculty and students</h3>
+          <p class="who">Log in with your school ID.</p>
+          <ul>
+            <li>Browse items and see how many are available</li>
+            <li>Submit a request with items, quantity, purpose, date needed, and return date</li>
+            <li>Track status, and cancel while it is still pending</li>
+            <li>View your borrowing history and due dates</li>
+            <li>Get notified when requests are approved, rejected, or overdue</li>
+          </ul>
+        </article>
+        <article class="role admin">
+          <h3>Admin</h3>
+          <p class="who">Manage inventory and every request.</p>
+          <ul>
+            <li>Manage items, categories, and stock</li>
+            <li>Approve or reject requests, with a reason</li>
+            <li>Release items and record their condition</li>
+            <li>Receive returns, including partial, damaged, or lost items</li>
+            <li>Manage user accounts and block borrowers with unreturned items</li>
+            <li>View the dashboard and export reports</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow" id="how">
+    <div class="wrap">
+      <h2 class="title">From request to return in five steps</h2>
+      <ol>
+        <li><b>Request</b><span>You submit a request. Status: Pending.</span></li>
+        <li><b>Review</b><span>The admin approves or rejects it.</span></li>
+        <li><b>Release</b><span>You claim the items. Status: Borrowed.</span></li>
+        <li><b>Return</b><span>The admin checks the items. Status: Returned.</span></li>
+        <li class="alert"><b>Overdue</b><span>Anything past the due date is flagged.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap rules">
+      <div>
+        <h2 class="title">Borrowing rules</h2>
+        <ul>
+          <li>Students provide the subject or activity and the faculty member in charge.</li>
+          <li>Faculty can borrow for longer periods.</li>
+          <li>Each item has a maximum quantity and number of days.</li>
+          <li>You cannot send new requests while you have overdue items.</li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="title" style="font-size:1.4rem;margin-bottom:16px">How stock changes</h2>
+        <div class="tablebox">
+          <table>
+            <thead><tr><th>Action</th><th>Effect on available stock</th></tr></thead>
+            <tbody>
+              <tr><td>Request approved</td><td>Reserved for those dates</td></tr>
+              <tr><td>Items released</td><td>Marked as borrowed</td></tr>
+              <tr><td>Returned in good condition</td><td>Added back</td></tr>
+              <tr><td>Returned damaged</td><td>Moved to under repair</td></tr>
+              <tr><td>Lost</td><td>Deducted from total stock</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2 class="title">Need equipment for your class or event?</h2>
+      <p class="sub">Log in to see what is available and send your request.</p>
+      <div class="cta">
+        <button class="btn gold" type="button" data-open-login>Log in</button>
+        <a class="btn ghost" href="/register">Register here</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Polytechnic University of the Philippines, Maragondon</span>
+    <span>Facility Management Office Inventory &amp; Borrowing System</span>
+  </div>
+</footer>
+
+<dialog id="login" aria-labelledby="login-title">
+  <button class="close" type="button" aria-label="Close" data-close>&times;</button>
+  <h2 id="login-title">Log in</h2>
+  <p>Use your school ID and password.</p>
+  <!-- Point action/method at your existing login route -->
+  <form method="post" action="/login">
+    <label for="school_id">School ID</label>
+    <input id="school_id" name="school_id" placeholder="e.g. 2023-1001 or admin" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <p class="alt">No account? <a href="/register">Register here</a></p>
+</dialog>
+
+<script>
+(function(){
+  // --- mobile menu ---
+  var menuBtn = document.querySelector('.menu-toggle');
+  var menu = document.getElementById('nav-menu');
+  var scrim = document.querySelector('.nav-scrim');
+
+  function setMenu(open){
+    if (!menu || !menuBtn) return;
+    menu.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (scrim) scrim.classList.toggle('show', open);
+    document.body.classList.toggle('menu-open', open);
+  }
+
+  if (menuBtn && menu) {
+    menuBtn.addEventListener('click', function(){
+      setMenu(menuBtn.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // close when a link or the Log in button inside the panel is used
+    menu.addEventListener('click', function(e){
+      if (e.target.closest('a, button')) setMenu(false);
+    });
+
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+
+    if (scrim) scrim.addEventListener('click', function(){ setMenu(false); });
+  }
+
+  // --- existing login dialog ---
+  var d = document.getElementById('login');
+  document.querySelectorAll('[data-open-login]').forEach(function(b){
+    b.addEventListener('click', function(){ d.showModal(); document.getElementById('school_id').focus(); });
+  });
+  d.querySelector('[data-close]').addEventListener('click', function(){ d.close(); });
+  d.addEventListener('click', function(e){ if (e.target === d) d.close(); });
+})();
+</script>
+</body>
+</html>

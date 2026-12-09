@@ -1,0 +1,19 @@
+{
+  "name": "famo-inventory-borrowing",
+  "version": "1.0.0",
+  "description": "Inventory and Borrowing Request System for the PUP Maragondon Facility Management Office (FMO)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "seed": "node db/seed-runner.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.5",
+    "pdfkit": "^0.15.2"
+  }
+}
